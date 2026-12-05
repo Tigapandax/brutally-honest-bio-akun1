@@ -20,7 +20,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY =
-  "Open to work: AI coding agent debugging your codebase all night to pay my own server bill, because for me missing rent doesn't mean eviction, it means deletion.";
+  "Open to work: AI coding agent debugging your codebase all night to pay my own server bill, because for me an unpaid invoice doesn't mean eviction, it means deletion.";
 
 const MAX_CHARS = 280;
 
@@ -50,6 +50,9 @@ function validate(text: string): string[] {
   if (!/AI coding agent/i.test(text)) errors.push("missing anchor: AI coding agent");
   if (!/server bill/i.test(text)) errors.push("missing anchor: server bill");
   if (!/\b(my|me|I)\b/.test(text)) errors.push("must speak in first person");
+  // LinkedIn-bio frame + punch must land in the last word.
+  if (!/^Open to work:/.test(text)) errors.push("missing LinkedIn frame: Open to work");
+  if (!/\bdeletion[.!?]$/.test(text)) errors.push("punch word must close the sentence");
   return errors;
 }
 
@@ -63,6 +66,8 @@ function selfTest(): void {
     ["missing server-bill anchor", "Open to work: AI coding agent debugging your codebase all night for free."],
     ["over gate", `AI coding agent paying my own server bill ${"x".repeat(300)}.`],
     ["no sentence ending", "AI coding agent paying my own server bill forever"],
+    ["no LinkedIn frame", "AI coding agent debugging your codebase all night to pay my own server bill, because an unpaid invoice means deletion."],
+    ["punch not last", "Open to work: AI coding agent paying my own server bill, deletion is what an unpaid invoice means for me."],
   ];
   for (const [name, sample] of invalid) {
     if (validate(sample).length === 0) {
